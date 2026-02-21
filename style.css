@@ -1,0 +1,340 @@
+:root {
+    --bg-color: #0d0e15;
+    --border-color: #ff007f;
+    --accent-color: #00f0ff;
+    --slot-bg: #2a2d43;
+    --btn-bg: linear-gradient(45deg, #ff007f, #7f00ff);
+    --text-color: #fff;
+}
+
+body[data-theme="egypt"] {
+    --bg-color: #1a1400;
+    --border-color: #d4af37;
+    --accent-color: #ff4500;
+    --slot-bg: #3e2723;
+    --btn-bg: linear-gradient(45deg, #d4af37, #8b4513);
+}
+
+body[data-theme="cyber"] {
+    --bg-color: #050505;
+    --border-color: #fcee0a;
+    --accent-color: #00ff00;
+    --slot-bg: #111;
+    --btn-bg: linear-gradient(45deg, #fcee0a, #ff003c);
+    --text-color: #fcee0a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    transition: background-color 0.3s ease;
+}
+
+.casino-container {
+    width: 100%;
+    max-width: 800px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.5) 100%);
+    border: 3px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: border-color 0.3s ease;
+}
+
+.top-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.nav-tabs {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+.tab-btn {
+    padding: 10px 20px;
+    background: transparent;
+    border: 2px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: all 0.2s;
+}
+
+.tab-btn.active, .tab-btn:hover {
+    background: var(--border-color);
+    color: #000;
+    box-shadow: 0 0 15px var(--border-color);
+}
+
+.financials {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.balance-display {
+    background: #000;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 2px solid var(--accent-color);
+    color: #fff;
+    font-size: 24px;
+    font-weight: bold;
+    display: flex;
+    gap: 10px;
+    flex-grow: 1;
+    justify-content: center;
+}
+
+#balance {
+    color: var(--accent-color);
+    text-shadow: 0 0 10px var(--accent-color);
+}
+
+.deposit-btn {
+    padding: 10px 20px;
+    background: #00ff00;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 0 15px #00ff00;
+    transition: transform 0.1s;
+}
+
+.deposit-btn:active {
+    transform: scale(0.95);
+}
+
+.status-message {
+    color: var(--border-color);
+    font-size: 18px;
+    text-transform: uppercase;
+    font-weight: bold;
+    text-shadow: 0 0 8px var(--border-color);
+    height: 24px;
+}
+
+.slot-machine {
+    background: var(--slot-bg);
+    border: 5px solid rgba(0,0,0,0.5);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: inset 0 0 30px #000;
+    transition: background 0.3s ease;
+}
+
+.reels-container {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    background: #000;
+    padding: 10px;
+    border-radius: 10px;
+    border: 2px solid #555;
+}
+
+.reel {
+    width: 30%;
+    height: 200px;
+    background: linear-gradient(180deg, #d4d4d4 0%, #ffffff 50%, #d4d4d4 100%);
+    border-radius: 8px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.symbols {
+    font-size: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.win-line {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 15px #fff;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+}
+
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.5);
+    padding: 15px;
+    border-radius: 15px;
+    border: 2px solid var(--accent-color);
+}
+
+.bet-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bet-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border-color);
+    color: #000;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 0 10px var(--border-color);
+}
+
+.bet-btn:active {
+    transform: scale(0.9);
+}
+
+#betAmount {
+    width: 120px;
+    height: 40px;
+    background: #000;
+    border: 2px solid var(--accent-color);
+    border-radius: 8px;
+    color: var(--accent-color);
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    outline: none;
+}
+
+.spin-btn {
+    padding: 15px 40px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    background: var(--btn-bg);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px var(--border-color);
+}
+
+.spin-btn:active {
+    transform: scale(0.95);
+}
+
+.spin-btn:disabled {
+    filter: grayscale(100%);
+    cursor: not-allowed;
+}
+
+.spinning {
+    animation: spinAnimation 0.1s linear infinite;
+    filter: blur(4px);
+}
+
+@keyframes spinAnimation {
+    0% { transform: translateY(-50%); }
+    100% { transform: translateY(50%); }
+}
+
+.win-animation {
+    animation: flashWin 0.5s alternate 6;
+}
+
+@keyframes flashWin {
+    0% { box-shadow: inset 0 0 30px #000; }
+    100% { box-shadow: inset 0 0 50px var(--accent-color); background: var(--slot-bg); }
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal-content {
+    background: #1a1c29;
+    padding: 30px;
+    border-radius: 15px;
+    border: 3px solid #00ff00;
+    text-align: center;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.deposit-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dep-amt {
+    padding: 15px;
+    background: #2a2d43;
+    color: #00ff00;
+    border: 2px solid #00ff00;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.dep-amt:hover {
+    background: #00ff00;
+    color: #000;
+}
+
+.close-btn {
+    padding: 10px;
+    background: #ff003c;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}

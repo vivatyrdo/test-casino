@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Slot Casino</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="neon">
+    <div class="casino-container">
+        <header class="top-bar">
+            <div class="nav-tabs">
+                <button class="tab-btn active" data-game="neon">Neon Slots</button>
+                <button class="tab-btn" data-game="egypt">Egypt Slots</button>
+                <button class="tab-btn" data-game="cyber">Cyber Slots</button>
+            </div>
+            <div class="financials">
+                <div class="balance-display">
+                    <span>БАЛАНС:</span>
+                    <span id="balance">50000</span>
+                    <span>KZT</span>
+                </div>
+                <button id="depositBtn" class="deposit-btn">ПОПОЛНИТЬ</button>
+            </div>
+            <div id="statusMessage" class="status-message">ГОТОВ К ИГРЕ</div>
+        </header>
+
+        <main class="slot-machine" id="slotMachine">
+            <div class="reels-container">
+                <div class="reel"><div class="symbols" id="sym1">🍒</div></div>
+                <div class="reel"><div class="symbols" id="sym2">🍋</div></div>
+                <div class="reel"><div class="symbols" id="sym3">⭐</div></div>
+                <div class="win-line"></div>
+            </div>
+        </main>
+
+        <footer class="controls">
+            <div class="bet-control">
+                <button id="decreaseBet" class="bet-btn">-</button>
+                <input type="number" id="betAmount" value="1000" min="100" step="100" readonly>
+                <button id="increaseBet" class="bet-btn">+</button>
+            </div>
+            <button id="spinButton" class="spin-btn">КРУТИТЬ</button>
+        </footer>
+    </div>
+
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <h2>ПОПОЛНЕНИЕ СЧЕТА</h2>
+            <div class="deposit-options">
+                <button class="dep-amt" data-amount="5000">5 000 KZT</button>
+                <button class="dep-amt" data-amount="10000">10 000 KZT</button>
+                <button class="dep-amt" data-amount="50000">50 000 KZT</button>
+            </div>
+            <button id="closeModal" class="close-btn">ОТМЕНА</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="logger.js"></script>
+</body>
+</html>
