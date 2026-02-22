@@ -1,153 +1,194 @@
-const themes = {
-    neon: ['🍒', '🍋', '⭐', '🍉', '🔔', '💎'],
-    egypt: ['👁️', '🐈', '☥', '🏺', '🐫', '🦂'],
-    cyber: ['👾', '🤖', '🔋', '💾', '💿', '🕹️']
-};
+let balance = localStorage.getItem('grand_palace_balance') ? parseFloat(localStorage.getItem('grand_palace_balance')) : 150000.00;
 
-let currentTheme = 'neon';
-let balance = localStorage.getItem('casinoBalance') ? parseInt(localStorage.getItem('casinoBalance')) : 50000;
-let stats = localStorage.getItem('casinoStats') ? JSON.parse(localStorage.getItem('casinoStats')) : { neon: 0, egypt: 0, cyber: 0 };
-let lossStreak = false;
+const mainBalanceEl = document.getElementById('mainBalance');
+const ingameBalanceEl = document.getElementById('ingameBalance');
+const recentWinsFeed = document.getElementById('recentWinsFeed');
+const depositModal = document.getElementById('globalDepositModal');
 
-const balanceEl = document.getElementById('balance');
-const betInput = document.getElementById('betAmount');
-const statusMsg = document.getElementById('statusMessage');
-const spinBtn = document.getElementById('spinButton');
-const decBetBtn = document.getElementById('decreaseBet');
-const incBetBtn = document.getElementById('increaseBet');
-const symEls = [document.getElementById('sym1'), document.getElementById('sym2'), document.getElementById('sym3')];
-const slotMachine = document.getElementById('slotMachine');
-const tabBtns = document.querySelectorAll('.tab-btn');
-const depositBtn = document.getElementById('depositBtn');
-const depositModal = document.getElementById('depositModal');
-const closeModal = document.getElementById('closeModal');
-const depAmts = document.querySelectorAll('.dep-amt');
-const winLine = document.querySelector('.win-line');
+const fakeNames = ["Alisher***", "Qazaq_777", "VIP_Max", "CryptoT", "User_8192", "Lucky_Kz", "Deka99", "Aruzhan_W"];
+const fakeGames = ["Sweet Bonanza", "Gates of Olympus", "Aviator", "Space XY", "Book of Dead", "The Dog House"];
 
-balanceEl.textContent = balance;
-
-function updateBalance() {
-    balanceEl.textContent = balance;
-    localStorage.setItem('casinoBalance', balance);
+function updateBalance(amount) {
+    balance = amount;
+    localStorage.setItem('grand_palace_balance', balance.toFixed(2));
+    mainBalanceEl.innerText = balance.toFixed(2);
+    ingameBalanceEl.innerText = balance.toFixed(2);
 }
 
-function saveStats() {
-    localStorage.setItem('casinoStats', JSON.stringify(stats));
+function generateLiveFeed() {
+    const name = fakeNames[Math.floor(Math.random() * fakeNames.length)];
+    const game = fakeGames[Math.floor(Math.random() * fakeGames.length)];
+    const winAmount = (Math.random() * 50000 + 1000).toFixed(0);
+
+    const feedItem = document.createElement('div');
+    feedItem.className = 'feed-item';
+    feedItem.innerHTML = `
+        <span class="feed-user">${name}</span>
+        <span class="feed-game">в ${game}</span>
+        <span class="feed-amount">+${winAmount} ₸</span>
+    `;
+
+    recentWinsFeed.prepend(feedItem);
+
+    if (recentWinsFeed.children.length > 5) {
+        recentWinsFeed.removeChild(recentWinsFeed.lastChild);
+    }
+
+    const nextTime = Math.random() * 3000 + 1000;
+    setTimeout(generateLiveFeed, nextTime);
 }
 
-tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        tabBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentTheme = btn.getAttribute('data-game');
-        document.body.setAttribute('data-theme', currentTheme);
-        symEls.forEach(el => el.textContent = themes[currentTheme][0]);
-        statusMsg.textContent = "СЛОТ ИЗМЕНЕН";
-        winLine.style.display = 'none';
+document.querySelectorAll('.nav-item').forEach(navBtn => {
+    navBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        navBtn.classList.add('active');
+
+        const targetPage = navBtn.getAttribute('data-page');
+        document.querySelectorAll('.page-view').forEach(page => {
+            page.style.display = 'none';
+            page.classList.remove('active');
+        });
+
+        const activePage = document.getElementById(`page-${targetPage}`);
+        if (activePage) {
+            activePage.style.display = 'block';
+            setTimeout(() => activePage.classList.add('active'), 10);
+        } else {
+            const homePage = document.getElementById('page-home');
+            homePage.style.display = 'block';
+            setTimeout(() => homePage.classList.add('active'), 10);
+        }
     });
 });
 
-depositBtn.addEventListener('click', () => {
+document.getElementById('headerDepositBtn').addEventListener('click', () => {
     depositModal.style.display = 'flex';
 });
 
-closeModal.addEventListener('click', () => {
+document.querySelector('.close-modal').addEventListener('click', () => {
     depositModal.style.display = 'none';
 });
 
-depAmts.forEach(btn => {
+document.querySelectorAll('.deposit-amounts button').forEach(btn => {
     btn.addEventListener('click', () => {
-        const amount = parseInt(btn.getAttribute('data-amount'));
-        balance += amount;
-        updateBalance();
+        const val = parseFloat(btn.getAttribute('data-val'));
+        updateBalance(balance + val);
         depositModal.style.display = 'none';
-        statusMsg.textContent = `ПОПОЛНЕНО: ${amount} KZT`;
     });
 });
 
-decBetBtn.addEventListener('click', () => {
-    let currentBet = parseInt(betInput.value);
-    if (currentBet > 100) betInput.value = currentBet - 100;
-});
-
-incBetBtn.addEventListener('click', () => {
-    let currentBet = parseInt(betInput.value);
-    if (currentBet < balance) betInput.value = currentBet + 100;
-});
-
-document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.shiftKey && e.code === 'KeyL') {
-        lossStreak = !lossStreak;
+document.getElementById('confirmDeposit').addEventListener('click', () => {
+    const val = parseFloat(document.getElementById('customDeposit').value);
+    if (!isNaN(val) && val > 0) {
+        updateBalance(balance + val);
+        document.getElementById('customDeposit').value = '';
+        depositModal.style.display = 'none';
     }
 });
 
-spinBtn.addEventListener('click', () => {
-    let bet = parseInt(betInput.value);
-    if (bet > balance || bet <= 0) {
-        statusMsg.textContent = "НЕДОСТАТОЧНО СРЕДСТВ";
-        return;
-    }
+document.querySelectorAll('.game-card').forEach(card => {
+    card.addEventListener('click', () => {
+        const gameName = card.querySelector('.game-name').innerText;
+        
+        document.querySelectorAll('.page-view').forEach(p => {
+            p.style.display = 'none';
+            p.classList.remove('active');
+        });
+        
+        const gameInterface = document.getElementById('game-interface');
+        gameInterface.style.display = 'block';
+        setTimeout(() => gameInterface.classList.add('active'), 10);
+        
+        document.getElementById('currentGameTitle').innerText = gameName;
+        initGameEngine();
+    });
+});
 
-    balance -= bet;
-    updateBalance();
-    stats[currentTheme]++;
-    saveStats();
+document.getElementById('backToLobby').addEventListener('click', () => {
+    document.querySelectorAll('.page-view').forEach(p => {
+        p.style.display = 'none';
+        p.classList.remove('active');
+    });
+    const homePage = document.getElementById('page-home');
+    homePage.style.display = 'block';
+    setTimeout(() => homePage.classList.add('active'), 10);
+    
+    document.querySelector('[data-page="home"]').click();
+});
 
-    statusMsg.textContent = "КРУТИМ...";
-    spinBtn.disabled = true;
-    slotMachine.classList.remove('win-animation');
-    winLine.style.display = 'none';
+function initGameEngine() {
+    const engineArea = document.getElementById('gameEngineArea');
+    engineArea.innerHTML = `
+        <div id="gameDisplay" style="font-size: 80px; margin-bottom: 30px; transition: transform 0.1s;">🎰</div>
+        <div id="winMsg" style="color: #00e700; font-size: 24px; font-weight: bold; height: 35px; margin-bottom: 20px;"></div>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <button id="btnHalf" style="padding: 10px 20px; background: #1a242d; color: #fff; border: 1px solid #2a3746; border-radius: 8px; cursor: pointer;">1/2</button>
+            <input type="number" id="gameBetInput" value="1000" style="background: #1a242d; border: 1px solid #14ffec; color: #fff; padding: 10px 20px; font-size: 20px; border-radius: 8px; width: 150px; text-align: center; outline: none;">
+            <button id="btnDouble" style="padding: 10px 20px; background: #1a242d; color: #fff; border: 1px solid #2a3746; border-radius: 8px; cursor: pointer;">x2</button>
+        </div>
+        <button id="actionPlay" style="background: #14ffec; color: #000; font-size: 24px; font-weight: 800; padding: 15px 60px; border: none; border-radius: 12px; cursor: pointer; text-transform: uppercase;">ИГРАТЬ</button>
+    `;
 
-    symEls.forEach(el => {
-        el.textContent = '🎰';
-        el.classList.add('spinning');
+    const betInput = document.getElementById('gameBetInput');
+    const playBtn = document.getElementById('actionPlay');
+    const display = document.getElementById('gameDisplay');
+    const winMsg = document.getElementById('winMsg');
+
+    document.getElementById('btnHalf').addEventListener('click', () => {
+        let val = parseFloat(betInput.value);
+        if (val > 10) betInput.value = Math.max(10, Math.floor(val / 2));
     });
 
-    setTimeout(() => {
-        symEls.forEach(el => el.classList.remove('spinning'));
+    document.getElementById('btnDouble').addEventListener('click', () => {
+        let val = parseFloat(betInput.value);
+        if (val * 2 <= balance) betInput.value = Math.floor(val * 2);
+    });
 
-        const currentSymbols = themes[currentTheme];
-        let resultSymbols = [];
+    let isPlaying = false;
 
-        if (lossStreak) {
-            resultSymbols = [
-                currentSymbols[Math.floor(Math.random() * currentSymbols.length)],
-                currentSymbols[Math.floor(Math.random() * currentSymbols.length)],
-                currentSymbols[Math.floor(Math.random() * currentSymbols.length)]
-            ];
-            if (resultSymbols[0] === resultSymbols[1] && resultSymbols[1] === resultSymbols[2]) {
-                resultSymbols[2] = currentSymbols[(currentSymbols.indexOf(resultSymbols[2]) + 1) % currentSymbols.length];
-            }
-        } else {
-            const isWin = Math.random() > 0.8;
-            if (isWin) {
-                const winSym = currentSymbols[Math.floor(Math.random() * currentSymbols.length)];
-                resultSymbols = [winSym, winSym, winSym];
-            } else {
-                resultSymbols = [
-                    currentSymbols[Math.floor(Math.random() * currentSymbols.length)],
-                    currentSymbols[Math.floor(Math.random() * currentSymbols.length)],
-                    currentSymbols[Math.floor(Math.random() * currentSymbols.length)]
-                ];
-                if (resultSymbols[0] === resultSymbols[1] && resultSymbols[1] === resultSymbols[2]) {
-                    resultSymbols[2] = currentSymbols[(currentSymbols.indexOf(resultSymbols[2]) + 1) % currentSymbols.length];
+    playBtn.addEventListener('click', () => {
+        const bet = parseFloat(betInput.value);
+        if (isNaN(bet) || bet <= 0 || bet > balance || isPlaying) return;
+
+        isPlaying = true;
+        updateBalance(balance - bet);
+        winMsg.innerText = '';
+        display.style.transform = 'scale(0.9)';
+        playBtn.style.opacity = '0.5';
+        
+        const symbols = ['🍒', '🍋', '⭐', '💎', '🔔', '🚀', '🎡', '💰'];
+        
+        let spins = 0;
+        const spinInterval = setInterval(() => {
+            display.innerText = symbols[Math.floor(Math.random() * symbols.length)] + 
+                                symbols[Math.floor(Math.random() * symbols.length)] + 
+                                symbols[Math.floor(Math.random() * symbols.length)];
+            spins++;
+            
+            if (spins > 10) {
+                clearInterval(spinInterval);
+                display.style.transform = 'scale(1)';
+                
+                const isWin = Math.random() < 0.35;
+                
+                if (isWin) {
+                    const multiplier = Math.random() < 0.1 ? (Math.floor(Math.random() * 5) + 2) : 2;
+                    const winAmount = bet * multiplier;
+                    updateBalance(balance + winAmount);
+                    display.innerText = '💰💰💰';
+                    winMsg.innerText = `+${winAmount} KZT (${multiplier}x)`;
+                } else {
+                    display.innerText = '💀💀💀';
                 }
+                
+                isPlaying = false;
+                playBtn.style.opacity = '1';
             }
-        }
+        }, 50);
+    });
+}
 
-        symEls.forEach((el, index) => el.textContent = resultSymbols[index]);
-
-        if (resultSymbols[0] === resultSymbols[1] && resultSymbols[1] === resultSymbols[2]) {
-            const winAmount = bet * 5;
-            balance += winAmount;
-            updateBalance();
-            statusMsg.textContent = `ВЫИГРЫШ: ${winAmount} KZT!`;
-            slotMachine.classList.add('win-animation');
-            winLine.style.display = 'block';
-        } else {
-            statusMsg.textContent = "ПОПРОБУЙТЕ ЕЩЕ РАЗ";
-        }
-
-        spinBtn.disabled = false;
-    }, 1500);
-});
+updateBalance(balance);
+generateLiveFeed();
